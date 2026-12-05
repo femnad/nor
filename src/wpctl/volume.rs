@@ -1,7 +1,7 @@
+use crate::wpctl::WPCTL_EXEC;
 use crate::wpctl::node::get_default_node;
 use crate::wpctl::volume::OpType::Toggle;
-use crate::wpctl::WPCTL_EXEC;
-use crate::{notify, NodeType};
+use crate::{NodeType, notify};
 use std::process::Command;
 
 const DEFAULT_MODIFY_STEP: u32 = 5;

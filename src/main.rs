@@ -3,10 +3,11 @@ mod wpctl;
 
 extern crate skim;
 
-use crate::wpctl::volume::{apply, VolumeOp, OpType};
-use clap::{Args, Command, CommandFactory, Parser, Subcommand, ValueEnum};
-use clap_complete::{generate, Generator, Shell};
 use std::io;
+
+use crate::wpctl::volume::{OpType, VolumeOp, apply};
+use clap::{Args, Command, CommandFactory, Parser, Subcommand, ValueEnum};
+use clap_complete::{Generator, Shell, generate};
 
 #[derive(Debug, Parser)]
 #[command(name = "nor", version, about = "nor: Tiny wpctl wrapper")]
@@ -79,7 +80,8 @@ enum Op {
     Dec {
         #[arg(default_value_t = NodeType::Sink, short = 't', long, value_enum)]
         node_type: NodeType,
-        step: Option<u32> },
+        step: Option<u32>,
+    },
     #[command(about = "Get volume")]
     Get {
         #[arg(default_value_t = NodeType::Sink, short = 't', long, value_enum)]
@@ -109,8 +111,13 @@ enum Op {
     },
 }
 
-fn print_completions<G: Generator>(gen: G, cmd: &mut Command) {
-    generate(gen, cmd, cmd.get_name().to_string(), &mut io::stdout());
+fn print_completions<G: Generator>(generator: G, cmd: &mut Command) {
+    generate(
+        generator,
+        cmd,
+        cmd.get_name().to_string(),
+        &mut io::stdout(),
+    );
 }
 
 fn main() {
@@ -131,18 +138,14 @@ fn main() {
         }
         Commands::Volume(op) => {
             let change = match op.op {
-                Op::Dec { step, node_type } => VolumeOp::new(
-                    OpType::Dec, step, node_type),
-                Op::Get {node_type} => VolumeOp::new(
-                    OpType::Get, None, node_type),
-                Op::Inc { step, node_type } => VolumeOp::new(
-                    OpType::Inc, step, node_type),
-                Op::Set { value, node_type } => VolumeOp::new(
-                    OpType::Set { value }, None, node_type),
-                Op::Show { node_type } => VolumeOp::new(
-                    OpType::Show, None, node_type),
-                Op::Toggle {node_type } => VolumeOp::new(
-                    OpType::Toggle, None, node_type),
+                Op::Dec { step, node_type } => VolumeOp::new(OpType::Dec, step, node_type),
+                Op::Get { node_type } => VolumeOp::new(OpType::Get, None, node_type),
+                Op::Inc { step, node_type } => VolumeOp::new(OpType::Inc, step, node_type),
+                Op::Set { value, node_type } => {
+                    VolumeOp::new(OpType::Set { value }, None, node_type)
+                }
+                Op::Show { node_type } => VolumeOp::new(OpType::Show, None, node_type),
+                Op::Toggle { node_type } => VolumeOp::new(OpType::Toggle, None, node_type),
             };
             apply(change);
         }

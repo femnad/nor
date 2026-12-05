@@ -1,6 +1,6 @@
 use regex::Regex;
-use skim::prelude::{SkimItemReader, SkimOptionsBuilder};
 use skim::Skim;
+use skim::prelude::{SkimItemReader, SkimOptionsBuilder};
 use std::collections::HashMap;
 use std::io::{Cursor, Write};
 use std::process::{Command, Stdio};
@@ -306,12 +306,8 @@ pub fn get_default_node(node_type_str: String) -> Option<String> {
     let node_type = NodeType::from_str(&node_type_str).unwrap();
     let status = get_status();
     let nodes = match node_type {
-        NodeType::Sink => {
-            &status.sinks
-        }
-        NodeType::Source => {
-            &status.sources
-        }
+        NodeType::Sink => &status.sinks,
+        NodeType::Source => &status.sources,
     };
     if let Some(node) = default_node(nodes) {
         return Some(node.name.clone());

@@ -1,5 +1,5 @@
-use ::notify_rust::{Hint, Notification, Urgency};
 use crate::NodeType;
+use ::notify_rust::{Hint, Notification, Urgency};
 
 const NOTIFICATION_SUMMARY: &str = "nor";
 
@@ -24,8 +24,8 @@ fn get_volume_classifier(volume: f32, node_type: &NodeType) -> String {
 
 fn get_icon(volume: f32, node_type: &NodeType) -> String {
     let prefix = match node_type {
-        NodeType::Sink => {"audio-volume"}
-        NodeType::Source => {"microphone-sensitivity"}
+        NodeType::Sink => "audio-volume",
+        NodeType::Source => "microphone-sensitivity",
     };
     let classifier = get_volume_classifier(volume, node_type);
     format!("{prefix}-{classifier}-symbolic")
